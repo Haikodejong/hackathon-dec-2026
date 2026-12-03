@@ -1,5 +1,10 @@
 import { Room, Client, Messages } from "colyseus";
 import { Schema, type, MapSchema } from "@colyseus/schema";
+import {
+  ARENA,
+  getRandomFreePosition,
+  movePlayerInArena,
+} from "./arena";
 
 export interface InputData {
   left: boolean;
@@ -38,8 +43,8 @@ export class Part3Room extends Room {
 
   onCreate (options: any) {
     // set map dimensions
-    this.state.mapWidth = 800;
-    this.state.mapHeight = 600;
+    this.state.mapWidth = ARENA.width;
+    this.state.mapHeight = ARENA.height;
 
     this.setSimulationInterval((deltaTime) => {
       this.update(deltaTime);
@@ -47,26 +52,12 @@ export class Part3Room extends Room {
   }
 
   update(deltaTime: number) {
-    const velocity = 2;
-
     this.state.players.forEach(player => {
       let input: InputData;
 
       // dequeue player inputs
       while (input = player.inputQueue.shift()) {
-        if (input.left) {
-          player.x -= velocity;
-
-        } else if (input.right) {
-          player.x += velocity;
-        }
-
-        if (input.up) {
-          player.y -= velocity;
-
-        } else if (input.down) {
-          player.y += velocity;
-        }
+        movePlayerInArena(player, input);
       }
     });
   }
@@ -75,8 +66,9 @@ export class Part3Room extends Room {
     console.log("Joined!", { roomId: this.roomId, sessionId: client.sessionId });
 
     const player = new Player();
-    player.x = Math.random() * this.state.mapWidth;
-    player.y = Math.random() * this.state.mapHeight;
+    const position = getRandomFreePosition();
+    player.x = position.x;
+    player.y = position.y;
 
     this.state.players.set(client.sessionId, player);
   }

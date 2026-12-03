@@ -1,5 +1,6 @@
 import { Room, Client } from "colyseus";
 import { Schema, type, MapSchema } from "@colyseus/schema";
+import { ARENA, getRandomFreePosition, movePlayerInArena } from "./arena";
 
 const ROTATION_SPEED = 3;
 const MOVEMENT_SPEED = 2;
@@ -48,13 +49,13 @@ export class Part4Room extends Room {
 
       // enqueue input to user input buffer.
       player.inputQueue.push(input);
-    }
-  }
+    },
+  };
 
-  onCreate (options: any) {
+  onCreate(options: any) {
     // set map dimensions
-    this.state.mapWidth = 800;
-    this.state.mapHeight = 600;
+    this.state.mapWidth = ARENA.width;
+    this.state.mapHeight = ARENA.height;
 
     let elapsedTime = 0;
     this.setSimulationInterval((deltaTime) => {
@@ -68,11 +69,11 @@ export class Part4Room extends Room {
   }
 
   fixedTick(timeStep: number) {
-    this.state.players.forEach(player => {
+    this.state.players.forEach((player) => {
       let input: InputData;
 
       // dequeue player inputs
-      while (input = player.inputQueue.shift()) {
+      while ((input = player.inputQueue.shift())) {
         if (input.turnLeft) {
           player.angle = (player.angle - ROTATION_SPEED + 360) % 360;
         } else if (input.turnRight) {
@@ -89,6 +90,7 @@ export class Part4Room extends Room {
         if (input.shoot) {
           this.spawnBullet(player);
         }
+        movePlayerInArena(player, input);
 
         player.tick = input.tick;
       }
@@ -121,18 +123,24 @@ export class Part4Room extends Room {
     this.state.bullets.set(String(this.nextBulletId++), bullet);
   }
 
-  onJoin (client: Client, options: any) {
-    console.log("Joined!", { roomId: this.roomId, sessionId: client.sessionId });
+  onJoin(client: Client, options: any) {
+    console.log("Joined!", {
+      roomId: this.roomId,
+      sessionId: client.sessionId,
+    });
 
     const player = new Player();
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
+    // const position = getRandomFreePosition();
+    // player.x = position.x;
+    // player.y = position.y;
 
     this.state.players.set(client.sessionId, player);
   }
 
-  onLeave (client: Client, code: number) {
+  onLeave(client: Client, code: number) {
     console.log("Left!", { roomId: this.roomId, sessionId: client.sessionId });
     this.state.players.delete(client.sessionId);
   }
@@ -140,5 +148,4 @@ export class Part4Room extends Room {
   onDispose() {
     console.log("Disposing room", this.roomId, "...");
   }
-
 }

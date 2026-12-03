@@ -14,6 +14,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
+import { createArena } from "../../arena";
 
 // Import server types for strong-typing Colyseus SDK
 import type server from "../../../server/src/app.config";
@@ -57,6 +58,7 @@ export class Part4Scene extends Phaser.Scene {
     }
 
     async create() {
+        createArena(this);
         this.cursorKeys = this.input.keyboard.createCursorKeys();
         this.debugFPS = this.add.text(4, 4, "", { color: "#ff0000", });
 
