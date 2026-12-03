@@ -262,7 +262,12 @@ export class MainRoom extends Room {
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
-    player.vehicle = VEHICLES[Math.floor(Math.random() * VEHICLES.length)];
+    const taken = new Set<string>();
+    this.state.players.forEach((other) => taken.add(other.vehicle));
+    const available = VEHICLES.filter((vehicle) => !taken.has(vehicle));
+    // when every vehicle is in use, duplicates are allowed
+    const choices = available.length > 0 ? available : VEHICLES;
+    player.vehicle = choices[Math.floor(Math.random() * choices.length)];
     player.lives = STARTING_LIVES;
     player.invulnerable = false;
 
