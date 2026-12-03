@@ -11,7 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { playCrashSound, playShootSound } from "../sounds";
+import { playCrashSound, playShootSound, playTurnSound } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
 import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
@@ -28,6 +28,7 @@ import type { InputData, MainRoom } from "../../../server/src/rooms/MainRoom";
 
 const ROTATION_STEP = 45;
 const ROTATION_INTERVAL_TICKS = 15;
+const SHARP_TURN_DEGREES = 85;
 const MOVEMENT_SPEED = 2;
 const BUS_SLICES = [
     { key: "id-bus-slice01", url: busSlice01 },
@@ -64,6 +65,8 @@ export class MainScene extends Phaser.Scene {
     bulletEntities: { [bulletId: string]: Phaser.GameObjects.Image } = {};
     pendingShots = 0;
     wasBlocked = false;
+    turnAccumulated = 0;
+    turnSign = 0;
 
     inputPayload: InputData = {
         turnLeft: false,
@@ -250,6 +253,8 @@ export class MainScene extends Phaser.Scene {
             let directionAngle = this.currentPlayer.getData("directionAngle");
             if (!this.inputPayload.turnLeft && !this.inputPayload.turnRight) {
                 this.turnTicksRemaining = 0;
+                this.turnAccumulated = 0;
+                this.turnSign = 0;
             } else if (this.turnTicksRemaining === 0) {
                 if (this.inputPayload.turnLeft) {
                     directionAngle = (directionAngle - ROTATION_STEP + 360) % 360;
@@ -257,6 +262,17 @@ export class MainScene extends Phaser.Scene {
                     directionAngle = (directionAngle + ROTATION_STEP) % 360;
                 }
                 this.turnTicksRemaining = ROTATION_INTERVAL_TICKS;
+
+                const sign = this.inputPayload.turnLeft ? -1 : 1;
+                if (sign !== this.turnSign) {
+                    this.turnSign = sign;
+                    this.turnAccumulated = 0;
+                }
+                this.turnAccumulated += ROTATION_STEP;
+                if (this.turnAccumulated > SHARP_TURN_DEGREES) {
+                    playTurnSound();
+                    this.turnAccumulated = 0;
+                }
             }
 
             if (this.turnTicksRemaining > 0) {

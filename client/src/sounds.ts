@@ -37,3 +37,16 @@ const crashSound = new Howl({
 export function playCrashSound() {
     crashSound.play();
 }
+
+const turnSounds = Object.values(
+    import.meta.glob("../../server/src/assets/sounds/turning/*.mp3", {
+        eager: true,
+        query: "?url",
+        import: "default",
+    }) as Record<string, string>,
+).map((url) => new Howl({ src: [url], volume: 0.5 }));
+
+export function playTurnSound() {
+    if (turnSounds.length === 0) return;
+    turnSounds[Math.floor(Math.random() * turnSounds.length)].play();
+}
