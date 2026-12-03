@@ -257,8 +257,11 @@ export class MainScene extends Phaser.Scene {
             const direction = this.inputPayload.forward ? 1 : this.inputPayload.backward ? -1 : 0;
             if (direction !== 0) {
                 const angle = Phaser.Math.DegToRad(this.currentPlayer.angle - 90);
-                this.currentPlayer.x += Math.cos(angle) * MOVEMENT_SPEED * direction;
-                this.currentPlayer.y += Math.sin(angle) * MOVEMENT_SPEED * direction;
+                movePlayerInArena(
+                    this.currentPlayer,
+                    Math.cos(angle) * MOVEMENT_SPEED * direction,
+                    Math.sin(angle) * MOVEMENT_SPEED * direction,
+                );
             }
 
             this.localRef.x = this.currentPlayer.x;

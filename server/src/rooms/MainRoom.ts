@@ -1,6 +1,11 @@
 import { Room, Client } from "colyseus";
 import { Schema, type, MapSchema } from "@colyseus/schema";
-import { ARENA, getRandomFreePosition, movePlayerInArena } from "./arena";
+import {
+  ARENA,
+  getRandomFreePosition,
+  moveBulletInArena,
+  movePlayerInArena,
+} from "./arena";
 
 const ROTATION_SPEED = 3;
 const MOVEMENT_SPEED = 2;
@@ -119,8 +124,16 @@ export class MainRoom extends Room {
     const deltaSeconds = timeStep / 1000;
     this.state.bullets.forEach((bullet, bulletId) => {
       const angle = ((bullet.angle - 90) * Math.PI) / 180;
-      bullet.x += Math.cos(angle) * BULLET_SPEED * deltaSeconds;
-      bullet.y += Math.sin(angle) * BULLET_SPEED * deltaSeconds;
+      const bulletMoved = moveBulletInArena(
+        bullet,
+        Math.cos(angle) * BULLET_SPEED * deltaSeconds,
+        Math.sin(angle) * BULLET_SPEED * deltaSeconds,
+        BULLET_HIT_RADIUS,
+      );
+      if (!bulletMoved) {
+        this.state.bullets.delete(bulletId);
+        return;
+      }
 
       let hitPlayer = false;
       this.state.players.forEach((player, sessionId) => {

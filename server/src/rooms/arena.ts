@@ -22,13 +22,38 @@ export function isFree(x: number, y: number) {
     return false;
   }
 
-  return !OBSTACLES.some(
+  return !isObstacleCollision(x, y, PLAYER_RADIUS);
+}
+
+export function isObstacleCollision(x: number, y: number, radius: number) {
+  return OBSTACLES.some(
     (obstacle) =>
-      x > obstacle.x - PLAYER_RADIUS &&
-      x < obstacle.x + obstacle.w + PLAYER_RADIUS &&
-      y > obstacle.y - PLAYER_RADIUS &&
-      y < obstacle.y + obstacle.h + PLAYER_RADIUS,
+      x > obstacle.x - radius &&
+      x < obstacle.x + obstacle.w + radius &&
+      y > obstacle.y - radius &&
+      y < obstacle.y + obstacle.h + radius,
   );
+}
+
+export function moveBulletInArena(
+  bullet: { x: number; y: number },
+  dx: number,
+  dy: number,
+  radius: number,
+) {
+  const nextX = bullet.x + dx;
+  const nextY = bullet.y + dy;
+
+  if (
+    isObstacleCollision(bullet.x, bullet.y, radius) ||
+    isObstacleCollision(nextX, nextY, radius)
+  ) {
+    return false;
+  }
+
+  bullet.x = nextX;
+  bullet.y = nextY;
+  return true;
 }
 
 export function getRandomFreePosition() {
