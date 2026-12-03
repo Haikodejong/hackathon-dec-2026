@@ -1,25 +1,25 @@
 {
-  "name": "frontend-chapter",
+  "name": "client",
   "version": "1.0.0",
-  "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
+  "type": "module",
+  "description": "Colyseus + Phaser: Client-side",
   "scripts": {
-    "start": "parcel serve index.html"
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://gitlab.anwbonline.nl/anwb/common/frontend/frontend-chapter.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "keywords": [
+    "colyseus",
+    "phaser"
+  ],
+  "author": "Endel Dreyer",
+  "license": "MIT",
   "devDependencies": {
-    "parcel": "^2.16.4",
-    "process": "^0.11.10",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3",
+    "vite": "^6.0.0"
   },
   "dependencies": {
-    "@colyseus/sdk": "^0.18.10",
-    "phaser": "^4.2.1"
+    "@colyseus/sdk": "^0.17.0",
+    "phaser": "^3.55.2"
   }
 }

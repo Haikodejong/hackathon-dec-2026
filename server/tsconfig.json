@@ -1,28 +1,20 @@
 {
   "compilerOptions": {
+    "outDir": "build",
     "target": "ESNext",
+    "resolveJsonModule":true,
     "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "moduleResolution": "node",
     "strict": true,
+    "allowJs": true,
     "strictNullChecks": false,
-    "noEmit": true,
-    "skipLibCheck": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": false,
     "experimentalDecorators": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": false
   },
   "include": [
-    "src",
-    "test",
-    "loadtest",
-    "vite.config.ts"
+    "src"
   ]
 }

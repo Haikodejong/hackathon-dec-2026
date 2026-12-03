@@ -1,25 +1,25 @@
-import { Client, Room } from "@colyseus/sdk";
-import { cli, Options } from "@colyseus/loadtest";
+import { Room, Client } from "colyseus.js";
 
-export async function main(options: Options) {
-  const client = new Client(options.endpoint);
-  const room: Room = await client.joinOrCreate(options.roomName, {
-    // your join options here...
-  });
-
-  console.log("joined successfully!");
-
-  room.onMessage("message-type", (payload: any) => {
-    // logic
-  });
-
-  room.onStateChange((state: any) => {
-    console.log("state change:", state);
-  });
-
-  room.onLeave((code: number) => {
-    console.log("left");
-  });
+export function requestJoinOptions (this: Client, i: number) {
+    return { requestNumber: i };
 }
 
-cli(main);
+export function onJoin(this: Room) {
+    console.log(this.sessionId, "joined.");
+
+    this.onMessage("*", (type, message) => {
+        console.log(this.sessionId, "received:", type, message);
+    });
+}
+
+export function onLeave(this: Room) {
+    console.log(this.sessionId, "left.");
+}
+
+export function onError(this: Room, err: any) {
+    console.log(this.sessionId, "!! ERROR !!", err.message);
+}
+
+export function onStateChange(this: Room, state: any) {
+    console.log(this.sessionId, "new state:", state);
+}
