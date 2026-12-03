@@ -6,7 +6,7 @@ import {
   moveBulletInArena,
   movePlayerInArena,
   PLAYER_RADIUS,
-} from "./arena";
+} from "./arena.js";
 
 const ROTATION_STEP = 45;
 const ROTATION_INTERVAL_TICKS = 15;
@@ -151,7 +151,11 @@ export class MainRoom extends Room {
 
       let hitPlayer = false;
       this.state.players.forEach((player, sessionId) => {
-        if (hitPlayer || player.lives <= 0 || sessionId === bullet.ownerSessionId) {
+        if (
+          hitPlayer ||
+          player.lives <= 0 ||
+          sessionId === bullet.ownerSessionId
+        ) {
           return;
         }
 
@@ -165,7 +169,9 @@ export class MainRoom extends Room {
         if (!player.invulnerable) {
           player.lives--;
           player.invulnerable = true;
-          player.invulnerabilityTicksRemaining = Math.ceil(INVULNERABILITY_DURATION / this.fixedTimeStep);
+          player.invulnerabilityTicksRemaining = Math.ceil(
+            INVULNERABILITY_DURATION / this.fixedTimeStep,
+          );
         }
 
         this.state.bullets.delete(bulletId);
