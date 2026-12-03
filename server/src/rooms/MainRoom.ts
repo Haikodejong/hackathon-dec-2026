@@ -17,6 +17,35 @@ const STARTING_LIVES = 3;
 const VEHICLES = ["bus", "duck", "motorcycle"];
 const INVULNERABILITY_DURATION = 3000;
 
+function distanceSquaredToSegment(
+  pointX: number,
+  pointY: number,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+) {
+  const segmentX = endX - startX;
+  const segmentY = endY - startY;
+  const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY;
+  const projection = segmentLengthSquared === 0
+    ? 0
+    : Math.max(
+        0,
+        Math.min(
+          1,
+          ((pointX - startX) * segmentX + (pointY - startY) * segmentY) /
+            segmentLengthSquared,
+        ),
+      );
+  const closestX = startX + projection * segmentX;
+  const closestY = startY + projection * segmentY;
+  const dx = pointX - closestX;
+  const dy = pointY - closestY;
+
+  return dx * dx + dy * dy;
+}
+
 export interface InputData {
   turnLeft: boolean;
   turnRight: boolean;
@@ -87,6 +116,8 @@ export class MainRoom extends Room {
   }
 
   fixedTick(timeStep: number) {
+    const bulletsAtStartOfTick = new Set(this.state.bullets.keys());
+
     this.state.players.forEach((player, sessionId) => {
       if (player.invulnerabilityTicksRemaining > 0) {
         player.invulnerabilityTicksRemaining--;
@@ -146,6 +177,12 @@ export class MainRoom extends Room {
 
     const deltaSeconds = timeStep / 1000;
     this.state.bullets.forEach((bullet, bulletId) => {
+      if (!bulletsAtStartOfTick.has(bulletId)) {
+        return;
+      }
+
+      const startX = bullet.x;
+      const startY = bullet.y;
       const angle = ((bullet.angle - 90) * Math.PI) / 180;
       const bulletMoved = moveBulletInArena(
         bullet,
@@ -168,10 +205,17 @@ export class MainRoom extends Room {
           return;
         }
 
-        const dx = bullet.x - player.x;
-        const dy = bullet.y - player.y;
         const collisionRadius = PLAYER_RADIUS + BULLET_HIT_RADIUS;
-        if (dx * dx + dy * dy > collisionRadius * collisionRadius) {
+        if (
+          distanceSquaredToSegment(
+            player.x,
+            player.y,
+            startX,
+            startY,
+            bullet.x,
+            bullet.y,
+          ) > collisionRadius * collisionRadius
+        ) {
           return;
         }
 

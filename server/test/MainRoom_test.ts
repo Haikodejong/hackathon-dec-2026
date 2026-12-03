@@ -64,6 +64,45 @@ describe("testing your Colyseus app", () => {
     assert.strictEqual(bullet.angle, player.angle);
   });
 
+  it("keeps a shot at the player's origin before advancing and checks collision from there", () => {
+    const room = new MainRoom();
+    room.state.mapWidth = 800;
+    room.state.mapHeight = 600;
+
+    const shooter = new Player();
+    shooter.x = 100;
+    shooter.y = 100;
+    shooter.angle = 90;
+    shooter.lives = 3;
+    shooter.inputQueue.push({
+      turnLeft: false,
+      turnRight: false,
+      forward: false,
+      backward: false,
+      shoot: true,
+      tick: 1,
+    });
+
+    const target = new Player();
+    target.x = 115;
+    target.y = 100;
+    target.angle = 0;
+    target.lives = 3;
+
+    room.state.players.set("shooter", shooter);
+    room.state.players.set("target", target);
+
+    room.fixedTick(1000 / 60);
+    const bullet = room.state.bullets.get("0");
+    assert.strictEqual(bullet.x, shooter.x);
+    assert.strictEqual(bullet.y, shooter.y);
+    assert.strictEqual(target.lives, 3);
+
+    room.fixedTick(1000 / 60);
+    assert.strictEqual(room.state.bullets.size, 0);
+    assert.strictEqual(target.lives, 2);
+  });
+
   it("blocks player movement into an obstacle", () => {
     const player = { x: 141, y: 160 };
 
