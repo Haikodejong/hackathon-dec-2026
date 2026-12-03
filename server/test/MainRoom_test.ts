@@ -26,12 +26,29 @@ describe("testing your Colyseus app", () => {
     assert.strictEqual(client1.state.players.get(client1.sessionId).lives, 3);
   });
 
+  it("rotates players in 45-degree increments", async () => {
+    const room = await colyseus.createRoom<MainRoomState>("mainRoom", {});
+    const client = await colyseus.connectTo(room);
+
+    await room.waitForNextPatch();
+    client.send(0, {
+      turnLeft: false,
+      turnRight: true,
+      forward: false,
+      backward: false,
+      shoot: false,
+    });
+    await room.waitForNextPatch();
+
+    assert.strictEqual(client.state.players.get(client.sessionId).angle, 45);
+  });
+
   it("blocks player movement into an obstacle", () => {
-    const player = { x: 145, y: 160 };
+    const player = { x: 141, y: 160 };
 
     movePlayerInArena(player, 2, 0);
 
-    assert.strictEqual(player.x, 145);
+    assert.strictEqual(player.x, 141);
     assert.strictEqual(player.y, 160);
   });
 

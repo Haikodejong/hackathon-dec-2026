@@ -1,5 +1,5 @@
 export const ARENA = { width: 800, height: 600, wall: 24 };
-export const PLAYER_RADIUS = 14;
+export const PLAYER_RADIUS = 18;
 
 export const OBSTACLES = [
   { x: 160, y: 130, w: 64, h: 64 },

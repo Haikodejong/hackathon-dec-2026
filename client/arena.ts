@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 export const ARENA = { width: 800, height: 600, wall: 24 };
-const PLAYER_RADIUS = 14;
+const PLAYER_RADIUS = 18;
 
 // Cover blocks (top-left x/y, width, height). Keep identical to MainRoom.ts.
 export const OBSTACLES = [

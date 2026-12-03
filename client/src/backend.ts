@@ -1,5 +1,3 @@
-import "@colyseus/sdk/debug";
-
 export const BACKEND_URL =
   window.location.href.indexOf("localhost") === -1
     ? `ws://anwb.sanjaytwisk.nl`

@@ -5,13 +5,14 @@ import {
   getRandomFreePosition,
   moveBulletInArena,
   movePlayerInArena,
+  PLAYER_RADIUS,
 } from "./arena";
 
-const ROTATION_SPEED = 3;
+const ROTATION_STEP = 45;
+const ROTATION_INTERVAL_TICKS = 15;
 const MOVEMENT_SPEED = 2;
 const BULLET_SPEED = 500;
 const BULLET_MUZZLE_OFFSET = 20;
-const PLAYER_HIT_RADIUS = 16;
 const BULLET_HIT_RADIUS = 6;
 const STARTING_LIVES = 3;
 const INVULNERABILITY_DURATION = 3000;
@@ -41,6 +42,7 @@ export class Player extends Schema {
   @type("number") tick: number;
   inputQueue: InputData[] = [];
   invulnerabilityTicksRemaining = 0;
+  turnTicksRemaining = 0;
 }
 
 export class MainRoomState extends Schema {
@@ -95,14 +97,26 @@ export class MainRoom extends Room {
         return;
       }
 
+      if (player.turnTicksRemaining > 0) {
+        player.turnTicksRemaining--;
+      }
+
       let input: InputData;
 
       // dequeue player inputs
       while ((input = player.inputQueue.shift())) {
         if (input.turnLeft) {
-          player.angle = (player.angle - ROTATION_SPEED + 360) % 360;
+          if (player.turnTicksRemaining === 0) {
+            player.angle = (player.angle - ROTATION_STEP + 360) % 360;
+            player.turnTicksRemaining = ROTATION_INTERVAL_TICKS;
+          }
         } else if (input.turnRight) {
-          player.angle = (player.angle + ROTATION_SPEED) % 360;
+          if (player.turnTicksRemaining === 0) {
+            player.angle = (player.angle + ROTATION_STEP) % 360;
+            player.turnTicksRemaining = ROTATION_INTERVAL_TICKS;
+          }
+        } else {
+          player.turnTicksRemaining = 0;
         }
 
         const direction = input.forward ? 1 : input.backward ? -1 : 0;
@@ -143,7 +157,7 @@ export class MainRoom extends Room {
 
         const dx = bullet.x - player.x;
         const dy = bullet.y - player.y;
-        const collisionRadius = PLAYER_HIT_RADIUS + BULLET_HIT_RADIUS;
+        const collisionRadius = PLAYER_RADIUS + BULLET_HIT_RADIUS;
         if (dx * dx + dy * dy > collisionRadius * collisionRadius) {
           return;
         }
@@ -185,11 +199,6 @@ export class MainRoom extends Room {
   }
 
   onJoin(client: Client, options: any) {
-    console.log("Joined!", {
-      roomId: this.roomId,
-      sessionId: client.sessionId,
-    });
-
     const player = new Player();
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
@@ -205,11 +214,6 @@ export class MainRoom extends Room {
   }
 
   onLeave(client: Client, code: number) {
-    console.log("Left!", { roomId: this.roomId, sessionId: client.sessionId });
     this.state.players.delete(client.sessionId);
-  }
-
-  onDispose() {
-    console.log("Disposing room", this.roomId, "...");
   }
 }
