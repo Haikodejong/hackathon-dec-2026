@@ -166,6 +166,7 @@ export class MainScene extends Phaser.Scene {
                     entity.setData("serverY", player.y);
                     entity.setData("serverAngle", player.angle);
                     if (
+                        this.wasBlocked ||
                         this.collidingWith.size > 0 ||
                         this.isCollidingWithAnotherPlayer(player.x, player.y)
                     ) {
