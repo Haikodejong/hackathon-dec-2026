@@ -27,11 +27,21 @@ export class SceneSelector extends Phaser.Scene {
       this.sound.get("selector-intro") ??
       this.sound.add("selector-intro", { loop: true, volume: 0.5 });
 
-    if (this.musicEnabled && !introMusic.isPlaying) {
-      introMusic.play();
+    const playIntroMusic = () => {
+      if (this.musicEnabled && !introMusic.isPlaying) {
+        introMusic.play();
+      }
+    };
+    const unlockedEvent = Phaser.Sound.Events.UNLOCKED;
+
+    if (this.sound.locked) {
+      this.sound.once(unlockedEvent, playIntroMusic);
     }
 
+    playIntroMusic();
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.sound.off(unlockedEvent, playIntroMusic);
       introMusic.stop();
     });
 
