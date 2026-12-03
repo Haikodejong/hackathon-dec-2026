@@ -3,7 +3,7 @@ import Phaser from "phaser";
 export const ARENA = { width: 800, height: 600, wall: 24 };
 const PLAYER_RADIUS = 14;
 
-// Cover blocks (top-left x/y, width, height). Keep identical to the list in MyRoom.ts
+// Cover blocks (top-left x/y, width, height). Keep identical to MainRoom.ts.
 export const OBSTACLES = [
   { x: 160, y: 130, w: 64, h: 64 },
   { x: 576, y: 130, w: 64, h: 64 },

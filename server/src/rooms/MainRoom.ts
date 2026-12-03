@@ -38,15 +38,15 @@ export class Player extends Schema {
   invulnerabilityTicksRemaining = 0;
 }
 
-export class MyRoomState extends Schema {
+export class MainRoomState extends Schema {
   @type("number") mapWidth: number;
   @type("number") mapHeight: number;
   @type({ map: Player }) players = new MapSchema<Player>();
   @type({ map: Bullet }) bullets = new MapSchema<Bullet>();
 }
 
-export class Part4Room extends Room {
-  state = new MyRoomState();
+export class MainRoom extends Room {
+  state = new MainRoomState();
   fixedTimeStep = 1000 / 60;
   nextBulletId = 0;
 

@@ -1,38 +1,32 @@
-# Phaser: Real-time Multiplayer with Colyseus
+# RoadRaiders
 
-Full source-code for the step-by-step tutorial on how to use Phaser + Colyseus together.
+A real-time multiplayer tank game built with Phaser and Colyseus.
 
-- [Live Demo](https://colyseus-phaser-tutorial.glitch.me/)
-- [See step-by-step Tutorial](https://docs.colyseus.io/tutorial/phaser)
-- [See Colyseus documentation](https://docs.colyseus.io/)
+## Run the server
 
-## How to run the **server**
-
-- Download and install [Node.js LTS](https://nodejs.org/en/download/)
-- Clone or download this repository.
-- Run the following commands:
-
-```
+```sh
 cd server
 npm install
 npm start
 ```
 
-The WebSocket server should be available locally at `ws://localhost:2567` ([http://localhost:2567](http://localhost:2567) should be accessible.)
+## Run the client
 
-## How to run the **client**
+In another terminal:
 
-In a new Terminal tab, run the following commands:
-
-```
+```sh
 cd client
 npm install
 npm start
 ```
 
-The client should be accessible at [`http://localhost:1234`](`http://localhost:1234`).
+## Controls
+
+- Left/Right Arrow: rotate
+- Up/Down Arrow: drive forward/reverse
+- Space: fire
 
 ## License
 
-- Source-code is licensed under MIT License.
-- The [assets](https://www.kenney.nl/assets/pixel-shmup) are licensed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). 
+- Source code is licensed under the MIT License.
+- The [assets](https://www.kenney.nl/assets/pixel-shmup) are licensed under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).

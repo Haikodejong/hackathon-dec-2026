@@ -1,14 +1,6 @@
 import Phaser from "phaser";
 
 export class SceneSelector extends Phaser.Scene {
-
-    parts = {
-        '1': "Basic Player Movement",
-        '2': "Interpolation",
-        '3': "Client-predicted Input",
-        '4': "Fixed Tickrate",
-    };
-
     constructor() {
         super({ key: "selector", active: true });
     }
@@ -23,35 +15,18 @@ export class SceneSelector extends Phaser.Scene {
     }
 
     create() {
-        // automatically navigate to hash scene if provided
-        if (window.location.hash) {
-            this.runScene(window.location.hash.substring(1));
-            return;
-        }
-
         const textStyle: Phaser.Types.GameObjects.Text.TextStyle = {
-            color: "#ff0000",
+            color: "#ffffff",
             fontSize: "32px",
-            // fontSize: "24px",
             fontFamily: "Arial"
         };
 
-        for (let partNum in this.parts) {
-            const index = parseInt(partNum) - 1;
-            const label = this.parts[partNum];
-
-            // this.add.text(32, 32 + 32 * index, `Part ${partNum}: ${label}`, textStyle)
-            this.add.text(130, 150 + 70 * index, `Part ${partNum}: ${label}`, textStyle)
-                .setInteractive()
-                .setPadding(6)
-                .on("pointerdown", () => {
-                    this.runScene(`part${partNum}`);
-                });
-        }
-    }
-
-    runScene(key: string) {
-        this.game.scene.switch("selector", key)
+        this.add.text(this.scale.width / 2, this.scale.height / 2, "Join RoadRaiders", textStyle)
+            .setOrigin(0.5)
+            .setInteractive({ useHandCursor: true })
+            .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+                this.scene.start("mainScene");
+            });
     }
 
 }

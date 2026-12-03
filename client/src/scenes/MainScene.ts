@@ -1,12 +1,9 @@
 /**
  * ---------------------------
- * Phaser + Colyseus - Part 4.
+ * RoadRaiders multiplayer scene.
  * ---------------------------
- * - Connecting with the room
- * - Sending inputs at the user's framerate
- * - Update other player's positions WITH interpolation (for other players)
- * - Client-predicted input for local (current) player
- * - Fixed tickrate on both client and server
+ * - Fixed-tick player movement and rotation
+ * - Server-synchronized bullets, lives, and collisions
  */
 
 import Phaser from "phaser";
@@ -18,15 +15,15 @@ import { createArena, movePlayerInArena } from "../../arena";
 
 // Import server types for strong-typing Colyseus SDK
 import type server from "../../../server/src/app.config";
-import type { InputData, Part4Room } from "../../../server/src/rooms/Part4Room";
+import type { InputData, MainRoom } from "../../../server/src/rooms/MainRoom";
 
 const ROTATION_SPEED = 3;
 const MOVEMENT_SPEED = 2;
 const BULLET_MUZZLE_OFFSET = 20;
 
-export class Part4Scene extends Phaser.Scene {
+export class MainScene extends Phaser.Scene {
     client = new Client<typeof server>(BACKEND_URL);
-    room: Room<Part4Room>;
+    room: Room<MainRoom>;
 
     currentPlayer: Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
     playerEntities: { [sessionId: string]: Phaser.Types.Physics.Arcade.ImageWithDynamicBody } = {};
@@ -58,7 +55,7 @@ export class Part4Scene extends Phaser.Scene {
     currentTick: number = 0;
 
     constructor() {
-        super({ key: "part4" });
+        super({ key: "mainScene" });
     }
 
     async create() {
@@ -200,7 +197,7 @@ export class Part4Scene extends Phaser.Scene {
             .setPadding(4)
 
         try {
-            this.room = await this.client.joinOrCreate("part4_room", {});
+            this.room = await this.client.joinOrCreate("mainRoom", {});
 
             // connection successful!
             connectionStatusText.destroy();
