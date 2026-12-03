@@ -23,6 +23,27 @@ export class SceneSelector extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
     const centerX = width / 2;
+    const fullscreenButton = document.querySelector<HTMLButtonElement>("#fullscreen-toggle");
+
+    if (fullscreenButton) {
+      const toggleFullscreen = () => this.scale.toggleFullscreen();
+      const updateFullscreenButton = () => {
+        fullscreenButton.textContent = this.scale.isFullscreen
+          ? "Exit fullscreen"
+          : "Fullscreen";
+      };
+
+      fullscreenButton.hidden = !this.scale.fullscreen.available;
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      this.scale.on(Phaser.Scale.Events.ENTER_FULLSCREEN, updateFullscreenButton);
+      this.scale.on(Phaser.Scale.Events.LEAVE_FULLSCREEN, updateFullscreenButton);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        fullscreenButton.removeEventListener("click", toggleFullscreen);
+        this.scale.off(Phaser.Scale.Events.ENTER_FULLSCREEN, updateFullscreenButton);
+        this.scale.off(Phaser.Scale.Events.LEAVE_FULLSCREEN, updateFullscreenButton);
+      });
+    }
+
     const introMusic =
       this.sound.get("selector-intro") ??
       this.sound.add("selector-intro", { loop: true, volume: 0.5 });
