@@ -11,6 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
+import { playShootSound } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
 import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
@@ -172,6 +173,7 @@ export class MainScene extends Phaser.Scene {
             const entity = this.add.image(bullet.x, bullet.y, "bullet");
             entity.setAngle(bullet.angle);
             this.bulletEntities[bulletId] = entity;
+            playShootSound();
 
             callbacks.onChange(bullet, () => {
                 entity.setPosition(bullet.x, bullet.y);

@@ -15,11 +15,13 @@
   "author": "Endel Dreyer",
   "license": "MIT",
   "devDependencies": {
+    "@types/howler": "^2.2.13",
     "typescript": "^5.9.3",
     "vite": "^6.0.0"
   },
   "dependencies": {
     "@colyseus/sdk": "^0.17.0",
+    "howler": "^2.2.4",
     "phaser": "^3.55.2"
   }
 }
