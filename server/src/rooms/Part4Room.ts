@@ -6,6 +6,10 @@ const ROTATION_SPEED = 3;
 const MOVEMENT_SPEED = 2;
 const BULLET_SPEED = 500;
 const BULLET_MUZZLE_OFFSET = 20;
+const PLAYER_HIT_RADIUS = 16;
+const BULLET_HIT_RADIUS = 6;
+const STARTING_LIVES = 3;
+const INVULNERABILITY_DURATION = 3000;
 
 export interface InputData {
   turnLeft: boolean;
@@ -20,14 +24,18 @@ export class Bullet extends Schema {
   @type("number") x: number;
   @type("number") y: number;
   @type("number") angle: number;
+  @type("string") ownerSessionId: string;
 }
 
 export class Player extends Schema {
   @type("number") x: number;
   @type("number") y: number;
   @type("number") angle: number;
+  @type("number") lives: number;
+  @type("boolean") invulnerable: boolean;
   @type("number") tick: number;
   inputQueue: InputData[] = [];
+  invulnerabilityTicksRemaining = 0;
 }
 
 export class MyRoomState extends Schema {
@@ -69,7 +77,19 @@ export class Part4Room extends Room {
   }
 
   fixedTick(timeStep: number) {
-    this.state.players.forEach((player) => {
+    this.state.players.forEach((player, sessionId) => {
+      if (player.invulnerabilityTicksRemaining > 0) {
+        player.invulnerabilityTicksRemaining--;
+        if (player.invulnerabilityTicksRemaining === 0) {
+          player.invulnerable = false;
+        }
+      }
+
+      if (player.lives <= 0) {
+        player.inputQueue.length = 0;
+        return;
+      }
+
       let input: InputData;
 
       // dequeue player inputs
@@ -89,7 +109,7 @@ export class Part4Room extends Room {
         }
 
         if (input.shoot) {
-          this.spawnBullet(player);
+          this.spawnBullet(player, sessionId);
         }
 
         player.tick = input.tick;
@@ -102,6 +122,33 @@ export class Part4Room extends Room {
       bullet.x += Math.cos(angle) * BULLET_SPEED * deltaSeconds;
       bullet.y += Math.sin(angle) * BULLET_SPEED * deltaSeconds;
 
+      let hitPlayer = false;
+      this.state.players.forEach((player, sessionId) => {
+        if (hitPlayer || player.lives <= 0 || sessionId === bullet.ownerSessionId) {
+          return;
+        }
+
+        const dx = bullet.x - player.x;
+        const dy = bullet.y - player.y;
+        const collisionRadius = PLAYER_HIT_RADIUS + BULLET_HIT_RADIUS;
+        if (dx * dx + dy * dy > collisionRadius * collisionRadius) {
+          return;
+        }
+
+        if (!player.invulnerable) {
+          player.lives--;
+          player.invulnerable = true;
+          player.invulnerabilityTicksRemaining = Math.ceil(INVULNERABILITY_DURATION / this.fixedTimeStep);
+        }
+
+        this.state.bullets.delete(bulletId);
+        hitPlayer = true;
+      });
+
+      if (hitPlayer) {
+        return;
+      }
+
       if (
         bullet.x < 0 ||
         bullet.x > this.state.mapWidth ||
@@ -113,12 +160,13 @@ export class Part4Room extends Room {
     });
   }
 
-  spawnBullet(player: Player) {
+  spawnBullet(player: Player, ownerSessionId: string) {
     const angle = ((player.angle - 90) * Math.PI) / 180;
     const bullet = new Bullet();
     bullet.x = player.x + Math.cos(angle) * BULLET_MUZZLE_OFFSET;
     bullet.y = player.y + Math.sin(angle) * BULLET_MUZZLE_OFFSET;
     bullet.angle = player.angle;
+    bullet.ownerSessionId = ownerSessionId;
 
     this.state.bullets.set(String(this.nextBulletId++), bullet);
   }
@@ -133,6 +181,8 @@ export class Part4Room extends Room {
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
+    player.lives = STARTING_LIVES;
+    player.invulnerable = false;
 
     const position = getRandomFreePosition();
     player.x = position.x;
