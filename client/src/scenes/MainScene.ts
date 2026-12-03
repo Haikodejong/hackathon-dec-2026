@@ -68,6 +68,10 @@ export class MainScene extends Phaser.Scene {
 
     async create() {
         this.room = undefined;
+        const livesDisplay = document.querySelector<HTMLElement>("#player-lives");
+        if (livesDisplay) {
+            livesDisplay.hidden = false;
+        }
         this.currentPlayer = undefined;
         this.playerEntities = {};
         this.bulletEntities = {};
@@ -135,6 +139,7 @@ export class MainScene extends Phaser.Scene {
             }
             if (playerLivesElement) {
                 playerLivesElement.textContent = "";
+                playerLivesElement.hidden = true;
             }
 
             stopBackgroundMusic();
