@@ -162,6 +162,15 @@ export class MainScene extends Phaser.Scene {
 
                 let previousLives = player.lives;
                 callbacks.onChange(player, () => {
+                    entity.setData("serverX", player.x);
+                    entity.setData("serverY", player.y);
+                    entity.setData("serverAngle", player.angle);
+                    if (
+                        this.collidingWith.size > 0 ||
+                        this.isCollidingWithAnotherPlayer(player.x, player.y)
+                    ) {
+                        entity.setPosition(player.x, player.y);
+                    }
                     if (player.lives < previousLives) {
                         playOuchSound();
                     }
@@ -321,7 +330,10 @@ export class MainScene extends Phaser.Scene {
                     Math.sin(angle) * MOVEMENT_SPEED * direction,
                     Object.entries(this.playerEntities)
                         .filter(([id, entity]) => id !== this.room.sessionId && entity.getData("lives") > 0)
-                        .map(([, entity]) => entity),
+                        .map(([, entity]) => ({
+                            x: entity.getData("serverX"),
+                            y: entity.getData("serverY"),
+                        })),
                 );
                 // only play on the moment of impact, not while pushing against the wall
                 if (blocked && !this.wasBlocked && this.collidingWith.size === 0) {
@@ -368,7 +380,12 @@ export class MainScene extends Phaser.Scene {
             const other = this.playerEntities[sessionId];
             const touching =
                 other.getData("lives") > 0 &&
-                Phaser.Math.Distance.Between(this.currentPlayer.x, this.currentPlayer.y, other.x, other.y) < PLAYER_COLLISION_DISTANCE;
+                Phaser.Math.Distance.Between(
+                    this.currentPlayer.x,
+                    this.currentPlayer.y,
+                    other.getData("serverX"),
+                    other.getData("serverY"),
+                ) < PLAYER_COLLISION_DISTANCE;
 
             if (!touching) {
                 this.collidingWith.delete(sessionId);
@@ -377,6 +394,20 @@ export class MainScene extends Phaser.Scene {
                 playOuchSound();
             }
         }
+    }
+
+    private isCollidingWithAnotherPlayer(x: number, y: number): boolean {
+        return Object.entries(this.playerEntities).some(
+            ([sessionId, entity]) =>
+                sessionId !== this.room.sessionId &&
+                entity.getData("lives") > 0 &&
+                Phaser.Math.Distance.Between(
+                    x,
+                    y,
+                    entity.getData("serverX"),
+                    entity.getData("serverY"),
+                ) < PLAYER_COLLISION_DISTANCE,
+        );
     }
 
     private updatePlayerDirection(
