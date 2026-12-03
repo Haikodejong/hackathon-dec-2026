@@ -223,10 +223,12 @@ export class MainScene extends Phaser.Scene {
                 const playerNameElement = document.querySelector<HTMLElement>("#player-name");
                 if (playerNameElement) {
                     playerNameElement.textContent = player.name;
+                    playerNameElement.hidden = false;
                 }
                 const playerLivesElement = document.querySelector<HTMLElement>("#player-lives");
                 if (playerLivesElement) {
                     playerLivesElement.textContent = `Lives: ${player.lives}`;
+                    playerLivesElement.hidden = false;
                 }
                 this.wastedText.setVisible(player.lives <= 0);
 
