@@ -50,3 +50,21 @@ export function playTurnSound() {
     if (turnSounds.length === 0) return;
     turnSounds[Math.floor(Math.random() * turnSounds.length)].play();
 }
+
+const backgroundMusic = new Howl({
+    src: Object.values(
+        import.meta.glob("../../server/src/assets/sounds/background/*.mp3", {
+            eager: true,
+            query: "?url",
+            import: "default",
+        }) as Record<string, string>,
+    ),
+    loop: true,
+    volume: 0.12,
+});
+
+export function startBackgroundMusic() {
+    if (!backgroundMusic.playing()) {
+        backgroundMusic.play();
+    }
+}

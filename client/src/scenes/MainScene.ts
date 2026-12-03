@@ -11,7 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { playCrashSound, playShootSound, playTurnSound } from "../sounds";
+import { playCrashSound, playShootSound, playTurnSound, startBackgroundMusic } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
 import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
@@ -92,6 +92,7 @@ export class MainScene extends Phaser.Scene {
 
     async create() {
         createArena(this);
+        startBackgroundMusic();
         this.cursorKeys = this.input.keyboard.createCursorKeys();
         this.wastedText = this.add.text(
             this.scale.width / 2,
