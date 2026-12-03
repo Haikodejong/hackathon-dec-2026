@@ -11,7 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { playCrashSound, playShootSound, playTurnSound, startBackgroundMusic } from "../sounds";
+import { playCrashSound, playShootSound, playTurnSound, playOuchSound, startBackgroundMusic } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
 import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
@@ -30,6 +30,7 @@ const ROTATION_STEP = 45;
 const ROTATION_INTERVAL_TICKS = 15;
 const SHARP_TURN_DEGREES = 85;
 const MOVEMENT_SPEED = 2;
+const PLAYER_COLLISION_DISTANCE = 36;
 const BUS_SLICES = [
     { key: "id-bus-slice01", url: busSlice01 },
     { key: "id-bus-slice02", url: busSlice02 },
@@ -66,6 +67,7 @@ export class MainScene extends Phaser.Scene {
     wasBlocked = false;
     turnAccumulated = 0;
     turnSign = 0;
+    collidingWith = new Set<string>();
 
     inputPayload: InputData = {
         turnLeft: false,
@@ -308,6 +310,8 @@ export class MainScene extends Phaser.Scene {
 
         }
 
+        this.checkPlayerCollisions();
+
         for (let sessionId in this.playerEntities) {
             // interpolate all player entities
             // (except the current player)
@@ -326,6 +330,29 @@ export class MainScene extends Phaser.Scene {
             this.updatePlayerDirection(entity, Phaser.Math.RadToDeg(nextAngle));
         }
 
+    }
+
+    private checkPlayerCollisions() {
+        if (this.currentPlayer.getData("lives") <= 0) {
+            this.collidingWith.clear();
+            return;
+        }
+
+        for (const sessionId in this.playerEntities) {
+            if (sessionId === this.room.sessionId) { continue; }
+
+            const other = this.playerEntities[sessionId];
+            const touching =
+                other.getData("lives") > 0 &&
+                Phaser.Math.Distance.Between(this.currentPlayer.x, this.currentPlayer.y, other.x, other.y) < PLAYER_COLLISION_DISTANCE;
+
+            if (!touching) {
+                this.collidingWith.delete(sessionId);
+            } else if (!this.collidingWith.has(sessionId)) {
+                this.collidingWith.add(sessionId);
+                playOuchSound();
+            }
+        }
     }
 
     private updatePlayerDirection(

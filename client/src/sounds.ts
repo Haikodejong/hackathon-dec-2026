@@ -68,3 +68,16 @@ export function startBackgroundMusic() {
         backgroundMusic.play();
     }
 }
+
+const ouchSounds = Object.values(
+    import.meta.glob("../../server/src/assets/sounds/ouch/*.mp3", {
+        eager: true,
+        query: "?url",
+        import: "default",
+    }) as Record<string, string>,
+).map((url) => new Howl({ src: [url], volume: 0.6 }));
+
+export function playOuchSound() {
+    if (ouchSounds.length === 0) return;
+    ouchSounds[Math.floor(Math.random() * ouchSounds.length)].play();
+}
