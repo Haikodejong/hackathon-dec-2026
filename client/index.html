@@ -7,22 +7,27 @@
     <title>RoadRaiders</title>
     <style>
         * { margin: 0; padding: 0;}
-        html, body { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; }
+        html, body { width: 100%; min-height: 100%; font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; }
 
-        a { color: red; }
+        #game-container { display: flex; flex-direction: column; min-height: 100vh; }
         div.menu { padding: 1em; }
         div.menu > div { margin-bottom: 0.1em; }
         #player-name, #player-lives { margin-right: 1em; }
+        #phaser-example { display: flex; flex: 1 1 auto; justify-content: center; align-items: center; min-height: 0; width: 100%; }
+        #fullscreen-toggle { padding: 0.4em 0.8em; }
     </style>
 </head>
 <body>
 
-    <div class="menu">
-        <div>
-            <span id="player-name"></span>
-            <span id="player-lives"></span>
-            <a href="/" class="button">Back to menu</a>
+    <div id="game-container">
+        <div class="menu">
+            <div>
+                <span id="player-name"></span>
+                <span id="player-lives"></span>
+                <button id="fullscreen-toggle" type="button">Fullscreen</button>
+            </div>
         </div>
+        <div id="phaser-example"></div>
     </div>
 
     <script src="/src/index.ts" type="module"></script>

@@ -33,6 +33,7 @@ export class MainScene extends Phaser.Scene {
     playerEntities: { [sessionId: string]: Phaser.Types.Physics.Arcade.ImageWithDynamicBody } = {};
 
     wastedText: Phaser.GameObjects.Text;
+    playerIndicator: Phaser.GameObjects.Text | null = null;
 
     cursorKeys: Phaser.Types.Input.Keyboard.CursorKeys;
     bulletEntities: { [bulletId: string]: Phaser.GameObjects.Image } = {};
@@ -69,6 +70,24 @@ export class MainScene extends Phaser.Scene {
         createArena(this);
         startBackgroundMusic();
         this.cursorKeys = this.input.keyboard.createCursorKeys();
+        const fullscreenButton = document.querySelector<HTMLButtonElement>("#fullscreen-toggle");
+        if (fullscreenButton) {
+            const toggleFullscreen = () => this.scale.toggleFullscreen();
+            const updateFullscreenButton = () => {
+                fullscreenButton.textContent = this.scale.isFullscreen ? "Exit fullscreen" : "Fullscreen";
+            };
+
+            fullscreenButton.hidden = !this.scale.fullscreen.available;
+            fullscreenButton.addEventListener("click", toggleFullscreen);
+            this.scale.on(Phaser.Scale.Events.ENTER_FULLSCREEN, updateFullscreenButton);
+            this.scale.on(Phaser.Scale.Events.LEAVE_FULLSCREEN, updateFullscreenButton);
+            this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+                fullscreenButton.removeEventListener("click", toggleFullscreen);
+                this.scale.off(Phaser.Scale.Events.ENTER_FULLSCREEN, updateFullscreenButton);
+                this.scale.off(Phaser.Scale.Events.LEAVE_FULLSCREEN, updateFullscreenButton);
+            });
+        }
+
         this.wastedText = this.add.text(
             this.scale.width / 2,
             this.scale.height / 2,
@@ -115,6 +134,22 @@ export class MainScene extends Phaser.Scene {
             // is current player
             if (sessionId === this.room.sessionId) {
                 this.currentPlayer = entity;
+                this.playerIndicator = this.add.text(
+                    entity.x,
+                    entity.y - 24,
+                    player.name.replace(/^Player\s+/i, "p"),
+                    {
+                        color: "#ffffff",
+                        fontFamily: "Arial",
+                        fontSize: "16px",
+                        fontStyle: "bold",
+                        stroke: "#000000",
+                        strokeThickness: 3,
+                    },
+                )
+                    .setOrigin(0.5)
+                    .setDepth(10)
+                    .setVisible(entity.visible);
                 const playerNameElement = document.querySelector<HTMLElement>("#player-name");
                 if (playerNameElement) {
                     playerNameElement.textContent = player.name;
@@ -136,6 +171,7 @@ export class MainScene extends Phaser.Scene {
                     }
                     this.wastedText.setVisible(player.lives <= 0);
                     this.updatePlayerStatus(entity, player.lives, player.invulnerable);
+                    this.playerIndicator?.setVisible(entity.visible);
                 });
 
             } else {
@@ -160,6 +196,10 @@ export class MainScene extends Phaser.Scene {
             if (entity) {
                 entity.destroy();
                 delete this.playerEntities[sessionId]
+                if (sessionId === this.room.sessionId) {
+                    this.playerIndicator?.destroy();
+                    this.playerIndicator = null;
+                }
             }
         });
 
@@ -223,6 +263,8 @@ export class MainScene extends Phaser.Scene {
             this.elapsedTime -= this.fixedTimeStep;
             this.fixedTick(time, this.fixedTimeStep);
         }
+
+        this.playerIndicator?.setPosition(this.currentPlayer.x, this.currentPlayer.y - 24);
     }
 
     fixedTick(time, delta) {

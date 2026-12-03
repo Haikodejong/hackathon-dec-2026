@@ -12,9 +12,14 @@ const config: Phaser.Types.Core.GameConfig = {
     },
     width: 800,
     height: 600,
+    scale: {
+        parent: "phaser-example",
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        fullscreenTarget: "game-container",
+    },
     // height: 200,
     backgroundColor: '#b6d53c',
-    parent: 'phaser-example',
     physics: {
         default: "arcade"
     },
