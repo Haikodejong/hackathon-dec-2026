@@ -13,14 +13,7 @@ import { Room, Client, Callbacks } from "@colyseus/sdk";
 import { BACKEND_URL } from "../backend";
 import { playCrashSound, playShootSound, playTurnSound, playOuchSound, startBackgroundMusic } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
-import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
-import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
-import busSlice03 from "../../../server/src/assets/id-bus/slice03_.png";
-import busSlice04 from "../../../server/src/assets/id-bus/slice04_.png";
-import busSlice05 from "../../../server/src/assets/id-bus/slice05_.png";
-import busSlice06 from "../../../server/src/assets/id-bus/slice06_.png";
-import busSlice07 from "../../../server/src/assets/id-bus/slice07_.png";
-import busSlice08 from "../../../server/src/assets/id-bus/slice08_.png";
+import { DEFAULT_VEHICLE, VEHICLE_TEXTURES, getVehicleFrame } from "../vehicles";
 
 // Import server types for strong-typing Colyseus SDK
 import type server from "../../../server/src/app.config";
@@ -31,26 +24,6 @@ const ROTATION_INTERVAL_TICKS = 15;
 const SHARP_TURN_DEGREES = 85;
 const MOVEMENT_SPEED = 2;
 const PLAYER_COLLISION_DISTANCE = 38;
-const BUS_SLICES = [
-    { key: "id-bus-slice01", url: busSlice01 },
-    { key: "id-bus-slice02", url: busSlice02 },
-    { key: "id-bus-slice03", url: busSlice03 },
-    { key: "id-bus-slice04", url: busSlice04 },
-    { key: "id-bus-slice05", url: busSlice05 },
-    { key: "id-bus-slice06", url: busSlice06 },
-    { key: "id-bus-slice07", url: busSlice07 },
-    { key: "id-bus-slice08", url: busSlice08 },
-];
-const BUS_TEXTURE_BY_DIRECTION = [
-    "id-bus-slice05",
-    "id-bus-slice07",
-    "id-bus-slice04",
-    "id-bus-slice06",
-    "id-bus-slice01",
-    "id-bus-slice02",
-    "id-bus-slice08",
-    "id-bus-slice03",
-];
 
 export class MainScene extends Phaser.Scene {
     client = new Client<typeof server>(BACKEND_URL);
@@ -89,7 +62,7 @@ export class MainScene extends Phaser.Scene {
     }
 
     preload() {
-        BUS_SLICES.forEach(({ key, url }) => this.load.image(key, url));
+        VEHICLE_TEXTURES.forEach(({ key, url }) => this.load.image(key, url));
     }
 
     async create() {
@@ -129,8 +102,9 @@ export class MainScene extends Phaser.Scene {
         const callbacks = Callbacks.get(this.room);
 
         callbacks.onAdd("players", (player, sessionId) => {
-            const entity = this.physics.add.image(player.x, player.y, BUS_TEXTURE_BY_DIRECTION[0]);
-            entity.setScale(0.2);
+            const vehicle = player.vehicle || DEFAULT_VEHICLE;
+            const entity = this.physics.add.image(player.x, player.y, getVehicleFrame(vehicle, 0).key);
+            entity.setData("vehicle", vehicle);
             entity.setData("serverX", player.x);
             entity.setData("serverY", player.y);
             entity.setData("serverAngle", player.angle);
@@ -151,7 +125,12 @@ export class MainScene extends Phaser.Scene {
                 }
                 this.wastedText.setVisible(player.lives <= 0);
 
+                let previousLives = player.lives;
                 callbacks.onChange(player, () => {
+                    if (player.lives < previousLives) {
+                        playOuchSound();
+                    }
+                    previousLives = player.lives;
                     if (playerLivesElement) {
                         playerLivesElement.textContent = `Lives: ${player.lives}`;
                     }
@@ -363,12 +342,13 @@ export class MainScene extends Phaser.Scene {
         angle: number,
     ): void {
         const normalizedAngle = (angle % 360 + 360) % 360;
-        const directionIndex = Math.round(normalizedAngle / 45) % BUS_TEXTURE_BY_DIRECTION.length;
-        const textureKey = BUS_TEXTURE_BY_DIRECTION[directionIndex];
+        const { key, flipX, scale } = getVehicleFrame(entity.getData("vehicle"), normalizedAngle);
 
-        if (entity.texture.key !== textureKey) {
-            entity.setTexture(textureKey);
+        if (entity.texture.key !== key) {
+            entity.setTexture(key);
         }
+        entity.setFlipX(flipX);
+        entity.setScale(scale);
 
         entity.setAngle(0);
         entity.setData("directionAngle", normalizedAngle);

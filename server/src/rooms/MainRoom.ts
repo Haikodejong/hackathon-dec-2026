@@ -14,6 +14,7 @@ const MOVEMENT_SPEED = 2;
 const BULLET_SPEED = 500;
 const BULLET_HIT_RADIUS = 6;
 const STARTING_LIVES = 3;
+const VEHICLES = ["bus", "duck", "motorcycle"];
 const INVULNERABILITY_DURATION = 3000;
 
 export interface InputData {
@@ -34,6 +35,7 @@ export class Bullet extends Schema {
 
 export class Player extends Schema {
   @type("string") name: string;
+  @type("string") vehicle: string;
   @type("number") x: number;
   @type("number") y: number;
   @type("number") angle: number;
@@ -216,6 +218,7 @@ export class MainRoom extends Room {
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
+    player.vehicle = VEHICLES[Math.floor(Math.random() * VEHICLES.length)];
     player.lives = STARTING_LIVES;
     player.invulnerable = false;
 
