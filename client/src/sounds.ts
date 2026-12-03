@@ -6,12 +6,34 @@ const shootingFiles = import.meta.glob(
     { eager: true, query: "?url", import: "default" }
 ) as Record<string, string>;
 
-const shootingSounds = Object.values(shootingFiles).map(
-    (url) => new Howl({ src: [url], volume: 0.5 })
-);
+const LONG_SHOT_NAME = "gun-pew-pew-two";
+const LONG_SHOT_CHANCE = 1 / 20;
+
+const longShot: Howl[] = [];
+const shortShots: Howl[] = [];
+for (const [path, url] of Object.entries(shootingFiles)) {
+    const howl = new Howl({ src: [url], volume: 0.5 });
+    (path.includes(LONG_SHOT_NAME) ? longShot : shortShots).push(howl);
+}
 
 export function playShootSound() {
-    if (shootingSounds.length === 0) return;
-    const index = Math.floor(Math.random() * shootingSounds.length);
-    shootingSounds[index].play();
+    const useLong = longShot.length > 0 && (shortShots.length === 0 || Math.random() < LONG_SHOT_CHANCE);
+    const pool = useLong ? longShot : shortShots;
+    if (pool.length === 0) return;
+    pool[Math.floor(Math.random() * pool.length)].play();
+}
+
+const crashSound = new Howl({
+    src: Object.values(
+        import.meta.glob("../../server/src/assets/sounds/crash/*.mp3", {
+            eager: true,
+            query: "?url",
+            import: "default",
+        }) as Record<string, string>,
+    ),
+    volume: 0.6,
+});
+
+export function playCrashSound() {
+    crashSound.play();
 }

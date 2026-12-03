@@ -32,13 +32,21 @@ export function movePlayerInArena(
   dx: number,
   dy: number,
 ) {
+  let blocked = false;
+
   if (isFree(player.x + dx, player.y)) {
     player.x += dx;
+  } else if (dx !== 0) {
+    blocked = true;
   }
 
   if (isFree(player.x, player.y + dy)) {
     player.y += dy;
+  } else if (dy !== 0) {
+    blocked = true;
   }
+
+  return blocked;
 }
 
 export function createArena(scene: Phaser.Scene) {

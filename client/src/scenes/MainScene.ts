@@ -11,7 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { playShootSound } from "../sounds";
+import { playCrashSound, playShootSound } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import busSlice01 from "../../../server/src/assets/id-bus/slice01_.png";
 import busSlice02 from "../../../server/src/assets/id-bus/slice02_.png";
@@ -63,6 +63,7 @@ export class MainScene extends Phaser.Scene {
     cursorKeys: Phaser.Types.Input.Keyboard.CursorKeys;
     bulletEntities: { [bulletId: string]: Phaser.GameObjects.Image } = {};
     pendingShots = 0;
+    wasBlocked = false;
 
     inputPayload: InputData = {
         turnLeft: false,
@@ -266,11 +267,18 @@ export class MainScene extends Phaser.Scene {
             const direction = this.inputPayload.forward ? 1 : this.inputPayload.backward ? -1 : 0;
             if (direction !== 0) {
                 const angle = Phaser.Math.DegToRad(directionAngle - 90);
-                movePlayerInArena(
+                const blocked = movePlayerInArena(
                     this.currentPlayer,
                     Math.cos(angle) * MOVEMENT_SPEED * direction,
                     Math.sin(angle) * MOVEMENT_SPEED * direction,
                 );
+                // only play on the moment of impact, not while pushing against the wall
+                if (blocked && !this.wasBlocked) {
+                    playCrashSound();
+                }
+                this.wasBlocked = blocked;
+            } else {
+                this.wasBlocked = false;
             }
 
         }
