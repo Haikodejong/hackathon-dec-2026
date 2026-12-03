@@ -19,6 +19,9 @@ import { BACKEND_URL } from "../backend";
 import type server from "../../../server/src/app.config";
 import type { InputData, Part4Room } from "../../../server/src/rooms/Part4Room";
 
+const ROTATION_SPEED = 3;
+const MOVEMENT_SPEED = 2;
+
 export class Part4Scene extends Phaser.Scene {
     client = new Client<typeof server>(BACKEND_URL);
     room: Room<Part4Room>;
@@ -32,12 +35,15 @@ export class Part4Scene extends Phaser.Scene {
     remoteRef: Phaser.GameObjects.Rectangle;
 
     cursorKeys: Phaser.Types.Input.Keyboard.CursorKeys;
+    bulletEntities: { [bulletId: string]: Phaser.GameObjects.Image } = {};
+    pendingShots = 0;
 
     inputPayload: InputData = {
-        left: false,
-        right: false,
-        up: false,
-        down: false,
+        turnLeft: false,
+        turnRight: false,
+        forward: false,
+        backward: false,
+        shoot: false,
         tick: undefined,
     };
 
@@ -54,6 +60,14 @@ export class Part4Scene extends Phaser.Scene {
         this.cursorKeys = this.input.keyboard.createCursorKeys();
         this.debugFPS = this.add.text(4, 4, "", { color: "#ff0000", });
 
+        if (!this.textures.exists("bullet")) {
+            const bulletTexture = this.add.graphics();
+            bulletTexture.fillStyle(0xffff00);
+            bulletTexture.fillRect(0, 0, 4, 12);
+            bulletTexture.generateTexture("bullet", 4, 12);
+            bulletTexture.destroy();
+        }
+
         // connect with the room
         await this.connect();
 
@@ -61,6 +75,10 @@ export class Part4Scene extends Phaser.Scene {
 
         callbacks.onAdd("players", (player, sessionId) => {
             const entity = this.physics.add.image(player.x, player.y, 'ship_0001');
+            entity.angle = player.angle;
+            entity.setData('serverX', player.x);
+            entity.setData('serverY', player.y);
+            entity.setData('serverAngle', player.angle);
             this.playerEntities[sessionId] = entity;
 
             // is current player
@@ -86,6 +104,7 @@ export class Part4Scene extends Phaser.Scene {
                     //
                     entity.setData('serverX', player.x);
                     entity.setData('serverY', player.y);
+                    entity.setData('serverAngle', player.angle);
                 });
 
             }
@@ -98,6 +117,24 @@ export class Part4Scene extends Phaser.Scene {
             if (entity) {
                 entity.destroy();
                 delete this.playerEntities[sessionId]
+            }
+        });
+
+        callbacks.onAdd("bullets", (bullet, bulletId) => {
+            const entity = this.add.image(bullet.x, bullet.y, "bullet");
+            entity.setAngle(bullet.angle);
+            this.bulletEntities[bulletId] = entity;
+
+            callbacks.onChange(bullet, () => {
+                entity.setPosition(bullet.x, bullet.y);
+            });
+        });
+
+        callbacks.onRemove("bullets", (bullet, bulletId) => {
+            const entity = this.bulletEntities[bulletId];
+            if (entity) {
+                entity.destroy();
+                delete this.bulletEntities[bulletId];
             }
         });
 
@@ -130,6 +167,10 @@ export class Part4Scene extends Phaser.Scene {
         // skip loop if not connected yet.
         if (!this.currentPlayer) { return; }
 
+        if (Phaser.Input.Keyboard.JustDown(this.cursorKeys.space)) {
+            this.pendingShots++;
+        }
+
         this.elapsedTime += delta;
         while (this.elapsedTime >= this.fixedTimeStep) {
             this.elapsedTime -= this.fixedTimeStep;
@@ -146,26 +187,28 @@ export class Part4Scene extends Phaser.Scene {
         // const ticksBehind = this.currentTick - currentPlayerRemote.tick;
         // console.log({ ticksBehind });
 
-        const velocity = 2;
-        this.inputPayload.left = this.cursorKeys.left.isDown;
-        this.inputPayload.right = this.cursorKeys.right.isDown;
-        this.inputPayload.up = this.cursorKeys.up.isDown;
-        this.inputPayload.down = this.cursorKeys.down.isDown;
+        this.inputPayload.turnLeft = this.cursorKeys.left.isDown;
+        this.inputPayload.turnRight = this.cursorKeys.right.isDown;
+        this.inputPayload.forward = this.cursorKeys.up.isDown;
+        this.inputPayload.backward = this.cursorKeys.down.isDown;
+        this.inputPayload.shoot = this.pendingShots > 0;
         this.inputPayload.tick = this.currentTick;
         this.room.send(0, this.inputPayload);
-
-        if (this.inputPayload.left) {
-            this.currentPlayer.x -= velocity;
-
-        } else if (this.inputPayload.right) {
-            this.currentPlayer.x += velocity;
+        if (this.inputPayload.shoot) {
+            this.pendingShots--;
         }
 
-        if (this.inputPayload.up) {
-            this.currentPlayer.y -= velocity;
+        if (this.inputPayload.turnLeft) {
+            this.currentPlayer.angle = (this.currentPlayer.angle - ROTATION_SPEED + 360) % 360;
+        } else if (this.inputPayload.turnRight) {
+            this.currentPlayer.angle = (this.currentPlayer.angle + ROTATION_SPEED) % 360;
+        }
 
-        } else if (this.inputPayload.down) {
-            this.currentPlayer.y += velocity;
+        const direction = this.inputPayload.forward ? 1 : this.inputPayload.backward ? -1 : 0;
+        if (direction !== 0) {
+            const angle = Phaser.Math.DegToRad(this.currentPlayer.angle - 90);
+            this.currentPlayer.x += Math.cos(angle) * MOVEMENT_SPEED * direction;
+            this.currentPlayer.y += Math.sin(angle) * MOVEMENT_SPEED * direction;
         }
 
         this.localRef.x = this.currentPlayer.x;
@@ -183,6 +226,8 @@ export class Part4Scene extends Phaser.Scene {
 
             entity.x = Phaser.Math.Linear(entity.x, serverX, 0.2);
             entity.y = Phaser.Math.Linear(entity.y, serverY, 0.2);
+            const serverAngle = Phaser.Math.DegToRad(entity.data.values.serverAngle);
+            entity.rotation += Phaser.Math.Angle.Wrap(serverAngle - entity.rotation) * 0.2;
         }
 
     }
