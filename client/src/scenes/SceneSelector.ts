@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import logoUrl from "../../../server/src/assets/logos/roadraiders-1.jpeg";
 import palmTreeUrl from "../../../server/src/assets/scene/watercolor-palm-tree-transparent-background-free-png.png";
+import introMusicUrl from "../../../server/src/assets/sounds/scene/atlasaudio-synthwave-625677.mp3";
 
 export class SceneSelector extends Phaser.Scene {
   constructor() {
@@ -10,6 +11,7 @@ export class SceneSelector extends Phaser.Scene {
   preload() {
     this.load.image("roadraiders-logo", logoUrl);
     this.load.image("palm-tree", palmTreeUrl);
+    this.load.audio("selector-intro", introMusicUrl);
     this.load.image(
       "ship_0001",
       "https://cdn.jsdelivr.net/gh/colyseus/tutorial-phaser@master/client/dist/assets/ship_0001.png",
@@ -19,6 +21,17 @@ export class SceneSelector extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
     const centerX = width / 2;
+    const introMusic =
+      this.sound.get("selector-intro") ??
+      this.sound.add("selector-intro", { loop: true, volume: 0.5 });
+
+    if (!introMusic.isPlaying) {
+      introMusic.play();
+    }
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      introMusic.stop();
+    });
 
     this.drawBackdrop(width, height);
 
@@ -76,6 +89,31 @@ export class SceneSelector extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0.6)
       .setDepth(3);
+
+    const musicToggle = this.add
+      .text(width - 18, height - 24, "", {
+        color: "#ffd166",
+        fontFamily: "Arial",
+        fontSize: "11px",
+        fontStyle: "bold",
+        backgroundColor: "#230c20",
+        padding: { left: 10, right: 10, top: 7, bottom: 7 },
+      })
+      .setOrigin(1)
+      .setInteractive({ useHandCursor: true })
+      .setDepth(3);
+
+    const updateMusicToggle = () => {
+      musicToggle
+        .setText(`MUSIC: ${introMusic.mute ? "OFF" : "ON"}`)
+        .setColor(introMusic.mute ? "#ffffff" : "#ffd166");
+    };
+
+    musicToggle.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      introMusic.setMute(!introMusic.mute);
+      updateMusicToggle();
+    });
+    updateMusicToggle();
   }
 
   private drawBackdrop(width: number, height: number) {
