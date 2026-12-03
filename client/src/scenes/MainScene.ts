@@ -68,6 +68,10 @@ export class MainScene extends Phaser.Scene {
 
     async create() {
         this.room = undefined;
+        const nameDisplay = document.querySelector<HTMLElement>("#player-name");
+        if (nameDisplay) {
+            nameDisplay.hidden = false;
+        }
         const livesDisplay = document.querySelector<HTMLElement>("#player-lives");
         if (livesDisplay) {
             livesDisplay.hidden = false;
@@ -136,6 +140,7 @@ export class MainScene extends Phaser.Scene {
             const playerLivesElement = document.querySelector<HTMLElement>("#player-lives");
             if (playerNameElement) {
                 playerNameElement.textContent = "";
+                playerNameElement.hidden = true;
             }
             if (playerLivesElement) {
                 playerLivesElement.textContent = "";

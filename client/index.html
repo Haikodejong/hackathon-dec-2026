@@ -1,37 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RoadRaiders</title>
     <style>
-        * { margin: 0; padding: 0;}
-        html, body { width: 100%; min-height: 100%; font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; }
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        font-family:
+          "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans",
+          Arial, sans-serif;
+      }
 
-        #game-container { display: flex; flex-direction: column; min-height: 100vh; }
-        div.menu { padding: 1em; }
-        div.menu > div { margin-bottom: 0.1em; }
-        #player-name, #player-lives { margin-right: 1em; }
-        #phaser-example { display: flex; flex: 1 1 auto; justify-content: center; align-items: center; min-height: 0; width: 100%; }
-        #fullscreen-toggle, #back-to-menu { padding: 0.4em 0.8em; }
+      #game-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      div.menu {
+        padding: 1em;
+      }
+      div.menu > div {
+        display: flex;
+        align-items: center;
+        justify-content: start;
+        gap: 1em;
+      }
+      #phaser-example {
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: center;
+        align-items: center;
+        min-height: 0;
+        width: 100%;
+      }
+      #fullscreen-toggle,
+      #back-to-menu {
+        padding: 0.4em 0.8em;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <div id="game-container">
-        <div class="menu">
-            <div>
-                <span id="player-name"></span>
-                <span id="player-lives" hidden></span>
-                <button id="back-to-menu" type="button" hidden>Back to menu</button>
-                <button id="fullscreen-toggle" type="button">Fullscreen</button>
-            </div>
+      <div class="menu">
+        <div>
+          <span id="player-name" hidden></span>
+          <span id="player-lives" hidden></span>
+          <button id="back-to-menu" type="button" hidden>Back to menu</button>
+          <button id="fullscreen-toggle" type="button">Fullscreen</button>
         </div>
-        <div id="phaser-example"></div>
+      </div>
+      <div id="phaser-example"></div>
     </div>
 
     <script src="/src/index.ts" type="module"></script>
-
-</body>
+  </body>
 </html>

@@ -15,7 +15,7 @@ const config: Phaser.Types.Core.GameConfig = {
     scale: {
         parent: "phaser-example",
         mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
+        autoCenter: Phaser.Scale.NO_CENTER,
         fullscreenTarget: "game-container",
     },
     // height: 200,
