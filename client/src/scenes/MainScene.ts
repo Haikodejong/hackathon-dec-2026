@@ -58,7 +58,6 @@ export class MainScene extends Phaser.Scene {
     currentPlayer: Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
     playerEntities: { [sessionId: string]: Phaser.Types.Physics.Arcade.ImageWithDynamicBody } = {};
 
-    livesText: Phaser.GameObjects.Text;
     wastedText: Phaser.GameObjects.Text;
 
     cursorKeys: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -139,11 +138,20 @@ export class MainScene extends Phaser.Scene {
             // is current player
             if (sessionId === this.room.sessionId) {
                 this.currentPlayer = entity;
-                this.livesText = this.add.text(4, 24, `Lives: ${player.lives}`, { color: "#000000" });
+                const playerNameElement = document.querySelector<HTMLElement>("#player-name");
+                if (playerNameElement) {
+                    playerNameElement.textContent = player.name;
+                }
+                const playerLivesElement = document.querySelector<HTMLElement>("#player-lives");
+                if (playerLivesElement) {
+                    playerLivesElement.textContent = `Lives: ${player.lives}`;
+                }
                 this.wastedText.setVisible(player.lives <= 0);
 
                 callbacks.onChange(player, () => {
-                    this.livesText.setText(`Lives: ${player.lives}`);
+                    if (playerLivesElement) {
+                        playerLivesElement.textContent = `Lives: ${player.lives}`;
+                    }
                     this.wastedText.setVisible(player.lives <= 0);
                     this.updatePlayerStatus(entity, player.lives, player.invulnerable);
                 });

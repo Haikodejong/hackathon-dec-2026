@@ -2,7 +2,7 @@ import assert from "assert";
 import { ColyseusTestServer, boot } from "@colyseus/testing";
 
 import appConfig from "../src/app.config";
-import { MainRoomState } from "../src/rooms/MainRoom";
+import { MainRoom, MainRoomState, Player } from "../src/rooms/MainRoom";
 import { moveBulletInArena, movePlayerInArena } from "../src/rooms/arena";
 
 describe("testing your Colyseus app", () => {
@@ -24,6 +24,12 @@ describe("testing your Colyseus app", () => {
 
     assert.strictEqual(client1.state.players.size, 1);
     assert.strictEqual(client1.state.players.get(client1.sessionId).lives, 3);
+    assert.strictEqual(client1.state.players.get(client1.sessionId).name, "Player 1");
+
+    const client2 = await colyseus.connectTo(room);
+    await room.waitForNextPatch();
+
+    assert.strictEqual(client2.state.players.get(client2.sessionId).name, "Player 2");
   });
 
   it("rotates players in 45-degree increments", async () => {
@@ -41,6 +47,21 @@ describe("testing your Colyseus app", () => {
     await room.waitForNextPatch();
 
     assert.strictEqual(client.state.players.get(client.sessionId).angle, 45);
+  });
+
+  it("spawns bullets at the player's position", () => {
+    const room = new MainRoom();
+    const player = new Player();
+    player.x = 123;
+    player.y = 456;
+    player.angle = 90;
+
+    room.spawnBullet(player, "owner");
+
+    const bullet = room.state.bullets.get("0");
+    assert.strictEqual(bullet.x, player.x);
+    assert.strictEqual(bullet.y, player.y);
+    assert.strictEqual(bullet.angle, player.angle);
   });
 
   it("blocks player movement into an obstacle", () => {

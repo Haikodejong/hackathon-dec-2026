@@ -10,22 +10,17 @@
         html, body { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; }
 
         a { color: red; }
-        input { outline: none; }
-
         div.menu { padding: 1em; }
         div.menu > div { margin-bottom: 0.1em; }
+        #player-name, #player-lives { margin-right: 1em; }
     </style>
 </head>
 <body>
 
     <div class="menu">
         <div>
-            <label for="fps">FPS:</label>
-            <input type="range" min="8" max="60" value="60" id="fps">
-            <span id="fps-value">60</span>
-        </div>
-
-        <div>
+            <span id="player-name"></span>
+            <span id="player-lives"></span>
             <a href="/" class="button">Back to menu</a>
         </div>
     </div>

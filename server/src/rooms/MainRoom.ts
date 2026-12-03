@@ -12,7 +12,6 @@ const ROTATION_STEP = 45;
 const ROTATION_INTERVAL_TICKS = 15;
 const MOVEMENT_SPEED = 2;
 const BULLET_SPEED = 500;
-const BULLET_MUZZLE_OFFSET = 20;
 const BULLET_HIT_RADIUS = 6;
 const STARTING_LIVES = 3;
 const INVULNERABILITY_DURATION = 3000;
@@ -34,6 +33,7 @@ export class Bullet extends Schema {
 }
 
 export class Player extends Schema {
+  @type("string") name: string;
   @type("number") x: number;
   @type("number") y: number;
   @type("number") angle: number;
@@ -56,6 +56,7 @@ export class MainRoom extends Room {
   state = new MainRoomState();
   fixedTimeStep = 1000 / 60;
   nextBulletId = 0;
+  nextPlayerNumber = 1;
 
   messages = {
     0: (client: Client, input: InputData) => {
@@ -194,10 +195,9 @@ export class MainRoom extends Room {
   }
 
   spawnBullet(player: Player, ownerSessionId: string) {
-    const angle = ((player.angle - 90) * Math.PI) / 180;
     const bullet = new Bullet();
-    bullet.x = player.x + Math.cos(angle) * BULLET_MUZZLE_OFFSET;
-    bullet.y = player.y + Math.sin(angle) * BULLET_MUZZLE_OFFSET;
+    bullet.x = player.x;
+    bullet.y = player.y;
     bullet.angle = player.angle;
     bullet.ownerSessionId = ownerSessionId;
 
@@ -206,6 +206,7 @@ export class MainRoom extends Room {
 
   onJoin(client: Client, options: any) {
     const player = new Player();
+    player.name = `Player ${this.nextPlayerNumber++}`;
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
