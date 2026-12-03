@@ -30,7 +30,7 @@ const ROTATION_STEP = 45;
 const ROTATION_INTERVAL_TICKS = 15;
 const SHARP_TURN_DEGREES = 85;
 const MOVEMENT_SPEED = 2;
-const PLAYER_COLLISION_DISTANCE = 36;
+const PLAYER_COLLISION_DISTANCE = 38;
 const BUS_SLICES = [
     { key: "id-bus-slice01", url: busSlice01 },
     { key: "id-bus-slice02", url: busSlice02 },
@@ -298,9 +298,12 @@ export class MainScene extends Phaser.Scene {
                     this.currentPlayer,
                     Math.cos(angle) * MOVEMENT_SPEED * direction,
                     Math.sin(angle) * MOVEMENT_SPEED * direction,
+                    Object.entries(this.playerEntities)
+                        .filter(([id, entity]) => id !== this.room.sessionId && entity.getData("lives") > 0)
+                        .map(([, entity]) => entity),
                 );
                 // only play on the moment of impact, not while pushing against the wall
-                if (blocked && !this.wasBlocked) {
+                if (blocked && !this.wasBlocked && this.collidingWith.size === 0) {
                     playCrashSound();
                 }
                 this.wasBlocked = blocked;

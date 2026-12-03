@@ -3,6 +3,18 @@ import Phaser from "phaser";
 export const ARENA = { width: 800, height: 600, wall: 24 };
 const PLAYER_RADIUS = 18;
 
+type Point = { x: number; y: number };
+
+// Blocks moves into another player, but still lets overlapping players drive apart.
+function hitsOtherPlayer(x: number, y: number, from: Point, others: Point[]) {
+  const minDistance = PLAYER_RADIUS * 2;
+  return others.some((other) => {
+    const next = Math.hypot(x - other.x, y - other.y);
+    const current = Math.hypot(from.x - other.x, from.y - other.y);
+    return next < minDistance && next < current;
+  });
+}
+
 // Cover blocks (top-left x/y, width, height). Keep identical to MainRoom.ts.
 export const OBSTACLES = [
   { x: 160, y: 130, w: 64, h: 64 },
@@ -31,16 +43,23 @@ export function movePlayerInArena(
   player: { x: number; y: number },
   dx: number,
   dy: number,
+  others: Point[] = [],
 ) {
   let blocked = false;
 
-  if (isFree(player.x + dx, player.y)) {
+  if (
+    isFree(player.x + dx, player.y) &&
+    !hitsOtherPlayer(player.x + dx, player.y, player, others)
+  ) {
     player.x += dx;
   } else if (dx !== 0) {
     blocked = true;
   }
 
-  if (isFree(player.x, player.y + dy)) {
+  if (
+    isFree(player.x, player.y + dy) &&
+    !hitsOtherPlayer(player.x, player.y + dy, player, others)
+  ) {
     player.y += dy;
   } else if (dy !== 0) {
     blocked = true;

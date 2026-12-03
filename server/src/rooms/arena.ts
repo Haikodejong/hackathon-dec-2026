@@ -16,6 +16,18 @@ export interface ArenaInput {
   down: boolean;
 }
 
+type Point = { x: number; y: number };
+
+// Blocks moves into another player, but still lets overlapping players drive apart.
+function hitsOtherPlayer(x: number, y: number, from: Point, others: Point[]) {
+  const minDistance = PLAYER_RADIUS * 2;
+  return others.some((other) => {
+    const next = Math.hypot(x - other.x, y - other.y);
+    const current = Math.hypot(from.x - other.x, from.y - other.y);
+    return next < minDistance && next < current;
+  });
+}
+
 export function isFree(x: number, y: number) {
   const min = ARENA.wall + PLAYER_RADIUS;
   if (x < min || x > ARENA.width - min || y < min || y > ARENA.height - min) {
@@ -72,12 +84,19 @@ export function movePlayerInArena(
   player: { x: number; y: number },
   dx: number,
   dy: number,
+  others: Point[] = [],
 ) {
-  if (isFree(player.x + dx, player.y)) {
+  if (
+    isFree(player.x + dx, player.y) &&
+    !hitsOtherPlayer(player.x + dx, player.y, player, others)
+  ) {
     player.x += dx;
   }
 
-  if (isFree(player.x, player.y + dy)) {
+  if (
+    isFree(player.x, player.y + dy) &&
+    !hitsOtherPlayer(player.x, player.y + dy, player, others)
+  ) {
     player.y += dy;
   }
 }

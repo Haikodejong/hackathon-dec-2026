@@ -125,7 +125,13 @@ export class MainRoom extends Room {
           const angle = ((player.angle - 90) * Math.PI) / 180;
           const dx = Math.cos(angle) * MOVEMENT_SPEED * direction;
           const dy = Math.sin(angle) * MOVEMENT_SPEED * direction;
-          movePlayerInArena(player, dx, dy);
+          const others: Player[] = [];
+          this.state.players.forEach((other, otherId) => {
+            if (otherId !== sessionId && other.lives > 0) {
+              others.push(other);
+            }
+          });
+          movePlayerInArena(player, dx, dy, others);
         }
 
         if (input.shoot) {
