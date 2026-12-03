@@ -11,7 +11,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { playCrashSound, playShootSound, playTurnSound, playOuchSound, startBackgroundMusic } from "../sounds";
+import { playCrashSound, playShootSound, playTurnSound, playOuchSound, startBackgroundMusic, stopBackgroundMusic } from "../sounds";
 import { createArena, movePlayerInArena } from "../../arena";
 import { DEFAULT_VEHICLE, VEHICLE_TEXTURES, getVehicleFrame } from "../vehicles";
 
@@ -27,7 +27,7 @@ const PLAYER_COLLISION_DISTANCE = 38;
 
 export class MainScene extends Phaser.Scene {
     client = new Client<typeof server>(BACKEND_URL);
-    room: Room<MainRoom>;
+    room?: Room<MainRoom>;
 
     currentPlayer: Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
     playerEntities: { [sessionId: string]: Phaser.Types.Physics.Arcade.ImageWithDynamicBody } = {};
@@ -67,6 +67,19 @@ export class MainScene extends Phaser.Scene {
     }
 
     async create() {
+        this.room = undefined;
+        this.currentPlayer = undefined;
+        this.playerEntities = {};
+        this.bulletEntities = {};
+        this.playerIndicator = null;
+        this.pendingShots = 0;
+        this.wasBlocked = false;
+        this.turnAccumulated = 0;
+        this.turnSign = 0;
+        this.collidingWith.clear();
+        this.elapsedTime = 0;
+        this.turnTicksRemaining = 0;
+        this.currentTick = 0;
         createArena(this);
         startBackgroundMusic();
         this.cursorKeys = this.input.keyboard.createCursorKeys();
@@ -87,6 +100,46 @@ export class MainScene extends Phaser.Scene {
                 this.scale.off(Phaser.Scale.Events.LEAVE_FULLSCREEN, updateFullscreenButton);
             });
         }
+
+        const backToMenuButton = document.querySelector<HTMLButtonElement>("#back-to-menu");
+        const backToMenu = () => this.scene.start("selector");
+        let sceneHasShutdown = false;
+        let hasLeftRoom = false;
+        const leaveRoom = () => {
+            if (!this.room || hasLeftRoom) {
+                return;
+            }
+
+            hasLeftRoom = true;
+            void this.room.leave().catch((error) => {
+                console.error("Failed to leave the main room:", error);
+            });
+        };
+
+        if (backToMenuButton) {
+            backToMenuButton.hidden = false;
+            backToMenuButton.addEventListener("click", backToMenu);
+        }
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            sceneHasShutdown = true;
+            if (backToMenuButton) {
+                backToMenuButton.hidden = true;
+                backToMenuButton.removeEventListener("click", backToMenu);
+            }
+
+            const playerNameElement = document.querySelector<HTMLElement>("#player-name");
+            const playerLivesElement = document.querySelector<HTMLElement>("#player-lives");
+            if (playerNameElement) {
+                playerNameElement.textContent = "";
+            }
+            if (playerLivesElement) {
+                playerLivesElement.textContent = "";
+            }
+
+            stopBackgroundMusic();
+            leaveRoom();
+        });
 
         this.wastedText = this.add.text(
             this.scale.width / 2,
@@ -117,6 +170,13 @@ export class MainScene extends Phaser.Scene {
 
         // connect with the room
         await this.connect();
+        if (sceneHasShutdown) {
+            leaveRoom();
+            return;
+        }
+        if (!this.room) {
+            return;
+        }
 
         const callbacks = Callbacks.get(this.room);
 

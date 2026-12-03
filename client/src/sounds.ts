@@ -69,6 +69,10 @@ export function startBackgroundMusic() {
     }
 }
 
+export function stopBackgroundMusic() {
+    backgroundMusic.stop();
+}
+
 const ouchSounds = Object.values(
     import.meta.glob("../../server/src/assets/sounds/ouch/*.mp3", {
         eager: true,
