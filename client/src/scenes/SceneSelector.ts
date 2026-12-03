@@ -4,6 +4,8 @@ import palmTreeUrl from "../../../server/src/assets/scene/watercolor-palm-tree-t
 import introMusicUrl from "../../../server/src/assets/sounds/scene/atlasaudio-synthwave-625677.mp3";
 
 export class SceneSelector extends Phaser.Scene {
+  private musicEnabled = true;
+
   constructor() {
     super({ key: "selector", active: true });
   }
@@ -25,7 +27,7 @@ export class SceneSelector extends Phaser.Scene {
       this.sound.get("selector-intro") ??
       this.sound.add("selector-intro", { loop: true, volume: 0.5 });
 
-    if (!introMusic.isPlaying) {
+    if (this.musicEnabled && !introMusic.isPlaying) {
       introMusic.play();
     }
 
@@ -105,12 +107,17 @@ export class SceneSelector extends Phaser.Scene {
 
     const updateMusicToggle = () => {
       musicToggle
-        .setText(`MUSIC: ${introMusic.mute ? "OFF" : "ON"}`)
-        .setColor(introMusic.mute ? "#ffffff" : "#ffd166");
+        .setText(`MUSIC: ${this.musicEnabled ? "ON" : "OFF"}`)
+        .setColor(this.musicEnabled ? "#ffd166" : "#ffffff");
     };
 
     musicToggle.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      introMusic.setMute(!introMusic.mute);
+      this.musicEnabled = !this.musicEnabled;
+      if (!this.musicEnabled) {
+        introMusic.stop();
+      } else {
+        introMusic.play();
+      }
       updateMusicToggle();
     });
     updateMusicToggle();
