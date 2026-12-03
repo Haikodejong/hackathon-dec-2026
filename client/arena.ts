@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 
 export const ARENA = { width: 800, height: 600, wall: 24 };
+const PLAYER_RADIUS = 14;
 
 // Cover blocks (top-left x/y, width, height). Keep identical to the list in MyRoom.ts
 export const OBSTACLES = [
@@ -10,6 +11,35 @@ export const OBSTACLES = [
   { x: 576, y: 406, w: 64, h: 64 },
   { x: 336, y: 288, w: 128, h: 24 },
 ];
+
+function isFree(x: number, y: number) {
+  const min = ARENA.wall + PLAYER_RADIUS;
+  if (x < min || x > ARENA.width - min || y < min || y > ARENA.height - min) {
+    return false;
+  }
+
+  return !OBSTACLES.some(
+    (obstacle) =>
+      x > obstacle.x - PLAYER_RADIUS &&
+      x < obstacle.x + obstacle.w + PLAYER_RADIUS &&
+      y > obstacle.y - PLAYER_RADIUS &&
+      y < obstacle.y + obstacle.h + PLAYER_RADIUS,
+  );
+}
+
+export function movePlayerInArena(
+  player: { x: number; y: number },
+  dx: number,
+  dy: number,
+) {
+  if (isFree(player.x + dx, player.y)) {
+    player.x += dx;
+  }
+
+  if (isFree(player.x, player.y + dy)) {
+    player.y += dy;
+  }
+}
 
 export function createArena(scene: Phaser.Scene) {
   const { width, height, wall } = ARENA;

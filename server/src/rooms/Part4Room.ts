@@ -83,14 +83,14 @@ export class Part4Room extends Room {
         const direction = input.forward ? 1 : input.backward ? -1 : 0;
         if (direction !== 0) {
           const angle = ((player.angle - 90) * Math.PI) / 180;
-          player.x += Math.cos(angle) * MOVEMENT_SPEED * direction;
-          player.y += Math.sin(angle) * MOVEMENT_SPEED * direction;
+          const dx = Math.cos(angle) * MOVEMENT_SPEED * direction;
+          const dy = Math.sin(angle) * MOVEMENT_SPEED * direction;
+          movePlayerInArena(player, dx, dy);
         }
 
         if (input.shoot) {
           this.spawnBullet(player);
         }
-        movePlayerInArena(player, input);
 
         player.tick = input.tick;
       }
@@ -133,9 +133,10 @@ export class Part4Room extends Room {
     player.x = Math.random() * this.state.mapWidth;
     player.y = Math.random() * this.state.mapHeight;
     player.angle = 0;
-    // const position = getRandomFreePosition();
-    // player.x = position.x;
-    // player.y = position.y;
+
+    const position = getRandomFreePosition();
+    player.x = position.x;
+    player.y = position.y;
 
     this.state.players.set(client.sessionId, player);
   }

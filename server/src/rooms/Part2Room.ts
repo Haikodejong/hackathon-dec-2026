@@ -3,7 +3,7 @@ import { Schema, type, MapSchema } from "@colyseus/schema";
 import {
   ARENA,
   getRandomFreePosition,
-  movePlayerInArena,
+  movePlayerWithInputInArena,
 } from "./arena";
 
 export class Player extends Schema {
@@ -24,7 +24,7 @@ export class Part2Room extends Room {
     0: (client: Client, input: { left: boolean; right: boolean; up: boolean; down: boolean }) => {
       // handle player input
       const player = this.state.players.get(client.sessionId);
-      movePlayerInArena(player, input);
+      movePlayerWithInputInArena(player, input);
     }
   }
 

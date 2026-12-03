@@ -3,7 +3,7 @@ import { Schema, type, MapSchema } from "@colyseus/schema";
 import {
   ARENA,
   getRandomFreePosition,
-  movePlayerInArena,
+  movePlayerWithInputInArena,
 } from "./arena";
 
 export interface InputData {
@@ -57,7 +57,7 @@ export class Part3Room extends Room {
 
       // dequeue player inputs
       while (input = player.inputQueue.shift()) {
-        movePlayerInArena(player, input);
+        movePlayerWithInputInArena(player, input);
       }
     });
   }

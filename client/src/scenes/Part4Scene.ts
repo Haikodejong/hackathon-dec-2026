@@ -14,7 +14,7 @@ import Phaser from "phaser";
 import { Room, Client, Callbacks } from "@colyseus/sdk";
 
 import { BACKEND_URL } from "../backend";
-import { createArena } from "../../arena";
+import { createArena, movePlayerInArena } from "../../arena";
 
 // Import server types for strong-typing Colyseus SDK
 import type server from "../../../server/src/app.config";
@@ -209,8 +209,9 @@ export class Part4Scene extends Phaser.Scene {
         const direction = this.inputPayload.forward ? 1 : this.inputPayload.backward ? -1 : 0;
         if (direction !== 0) {
             const angle = Phaser.Math.DegToRad(this.currentPlayer.angle - 90);
-            this.currentPlayer.x += Math.cos(angle) * MOVEMENT_SPEED * direction;
-            this.currentPlayer.y += Math.sin(angle) * MOVEMENT_SPEED * direction;
+            const dx = Math.cos(angle) * MOVEMENT_SPEED * direction;
+            const dy = Math.sin(angle) * MOVEMENT_SPEED * direction;
+            movePlayerInArena(this.currentPlayer, dx, dy);
         }
 
         this.localRef.x = this.currentPlayer.x;

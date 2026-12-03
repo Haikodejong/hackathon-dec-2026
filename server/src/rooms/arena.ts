@@ -45,12 +45,9 @@ export function getRandomFreePosition() {
 
 export function movePlayerInArena(
   player: { x: number; y: number },
-  input: ArenaInput,
+  dx: number,
+  dy: number,
 ) {
-  const velocity = 2;
-  const dx = input.left ? -velocity : input.right ? velocity : 0;
-  const dy = input.up ? -velocity : input.down ? velocity : 0;
-
   if (isFree(player.x + dx, player.y)) {
     player.x += dx;
   }
@@ -58,4 +55,15 @@ export function movePlayerInArena(
   if (isFree(player.x, player.y + dy)) {
     player.y += dy;
   }
+}
+
+export function movePlayerWithInputInArena(
+  player: { x: number; y: number },
+  input: ArenaInput,
+) {
+  const velocity = 2;
+  const dx = input.left ? -velocity : input.right ? velocity : 0;
+  const dy = input.up ? -velocity : input.down ? velocity : 0;
+
+  movePlayerInArena(player, dx, dy);
 }
